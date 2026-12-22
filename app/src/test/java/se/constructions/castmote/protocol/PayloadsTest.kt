@@ -22,6 +22,15 @@ class PayloadsTest {
     }
 
     @Test
+    fun dashCastLoadCarriesUrlAndNoReload() {
+        val p = parse(Payloads.dashCastLoad("https://sportkul.pages.dev/tv/ABC234", force = false))
+        assertEquals("https://sportkul.pages.dev/tv/ABC234", p["url"]!!.jsonPrimitive.content)
+        assertEquals("false", p["force"]!!.jsonPrimitive.content)
+        assertEquals("false", p["reload"]!!.jsonPrimitive.content)
+        assertEquals(0, p["reload_time"]!!.jsonPrimitive.content.toInt())
+    }
+
+    @Test
     fun launchCarriesAppId() {
         val p = parse(Payloads.launch(3, "CC1AD845"))
         assertEquals("LAUNCH", p["type"]!!.jsonPrimitive.content)

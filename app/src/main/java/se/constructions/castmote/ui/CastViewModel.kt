@@ -37,6 +37,7 @@ import se.constructions.castmote.history.HistoryEntry
 import se.constructions.castmote.history.PrefsHistoryStore
 import se.constructions.castmote.resolver.CastUrlUseCase
 import se.constructions.castmote.resolver.SvtVideo
+import se.constructions.castmote.resolver.WebPageUrl
 import se.constructions.castmote.resolver.YtDlpStreamResolver
 import se.constructions.castmote.youtube.PrefsCookieStore
 import se.constructions.castmote.youtube.YouTubeAuth
@@ -354,6 +355,10 @@ class CastViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     private suspend fun doCastUrl(url: String, resumeAt: Int? = null) {
+        if (WebPageUrl.isKnownWebPage(url)) {
+            castWebPage(url)
+            return
+        }
         // SVT: prefer relaunching into SVT's own app (subtitles / next-episode / DRM). If the
         // RE-based interop breaks, fall through to the default-receiver yt-dlp path (DRM-free only).
         SvtVideo.parsePlayId(url)?.let { playId ->
@@ -412,8 +417,16 @@ class CastViewModel(app: Application) : AndroidViewModel(app) {
                 _castStatus.value = CastStatus.Idle
             }
             is CastUrlUseCase.Result.Failed ->
-                _castStatus.value = CastStatus.Error(r.message)
+                // Nothing playable on the page: show the page itself on the TV instead.
+                if (WebPageUrl.isHttp(url)) castWebPage(url) else _castStatus.value = CastStatus.Error(r.message)
         }
+    }
+
+    private suspend fun castWebPage(url: String) {
+        castWithReconnect { it.castWebPage(url) }
+        recordHistory(url, null)
+        startedCastUrl = null
+        _castStatus.value = CastStatus.Idle
     }
 
     /**

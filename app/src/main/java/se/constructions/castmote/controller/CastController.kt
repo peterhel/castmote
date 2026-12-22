@@ -137,6 +137,13 @@ class CastController(
         android.util.Log.i("CastmoteYT", "SVT LOAD @${startSeconds}s response: ${resp.toString().take(300)}")
     }
 
+    /** Shows [url] full screen through the DashCast receiver. Nothing is played, so there is no media session. */
+    suspend fun castWebPage(url: String, force: Boolean = false) {
+        val transportId = ensureMediaApp(CastIds.DASHCAST_RECEIVER)
+            ?: throw IllegalStateException("Couldn't open the web page app on the TV")
+        connection.sendOn(Namespaces.DASHCAST, transportId, Payloads.dashCastLoad(url, force))
+    }
+
     /** Launches YouTube's receiver and plays [videoId] via the lounge protocol. */
     suspend fun castYouTube(videoId: String, startSeconds: Int = 0, authHeaders: Map<String, String>? = null) {
         // A freshly-launched YouTube app reports a screenId immediately, but its screen isn't

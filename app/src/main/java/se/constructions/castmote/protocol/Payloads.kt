@@ -29,6 +29,14 @@ object Payloads {
         put("appId", appId)
     }.toString()
 
+    /** DashCast receiver: show [url] full screen. [force] navigates the top frame, for pages that refuse iframes. */
+    fun dashCastLoad(url: String, force: Boolean): String = buildJsonObject {
+        put("url", url)
+        put("force", force)
+        put("reload", false)
+        put("reload_time", 0)
+    }.toString()
+
     fun stop(requestId: Int, sessionId: String): String = buildJsonObject {
         put("type", "STOP")
         put("requestId", requestId)
